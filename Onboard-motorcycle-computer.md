@@ -1,0 +1,1 @@
+[About ignition systems](http://em.samgtu.ru/sites/em.samgtu.ru/files/pictures/tkr_zajigania.pdf)
