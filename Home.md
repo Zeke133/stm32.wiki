@@ -37,7 +37,12 @@ Aim is to make quick and easy use of any hardware devices like objects and build
 - RPM sensors
 
 **Example of software developement tools stack**
-Console >> CMake >> Make >> GCC (arm-none-eabi toolchain) >> OpenOCD / stmDemoLoader >> DevBoard
+- Console
+- CMake
+- Make
+- GCC (arm-none-eabi toolchain)
+- OpenOCD / stmDemoLoader
+- DevBoard
 
 **Code example of SSD1306 OLED display use:**
 
