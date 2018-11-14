@@ -1,6 +1,13 @@
 # Here are some examples of code for quick start
 
+* [Initialisation and LED blinking](#initialisation-and-led-blinking)
+* [USART with Direct Memory Access, Output stream and Real Time Clock](#usart-with-dma-output-stream-and-real-time-clock)
+* [I2C with DMA, SSD1306 controller based OLED display, Text Render for graphic displays](#i2c-with-dma-ssd1306-controller-based-oled-display-text-render-for-graphic-displays)
+
+***
+
 ## Initialisation and LED blinking
+
 Classic "Hello World!" for embedded.
 Configuring System Clocks.
 Creating instanse of Delayer for precise time measurement.
@@ -27,6 +34,7 @@ Configuring General Input Output port for LED handling.
     }
 
 ## USART with DMA, Output stream and Real Time Clock
+
 Here we configure USART1 using Direct Memory Access controller instance previously created for required device.
 DMA will let really quick data output, because processor will not wait in loop for data transmission end. Procedure just needs to configure DMA and USART, and than data is transmitted using hardware.
 Than configure OStream instance to use our serial port for output.
@@ -60,4 +68,41 @@ And at last configuring Real Time Clock and bring time to serial port.
         cout << OStream::OutSet::dec;
         cout << "\nRTC: " << dt.date << "." << dt.month << "." << dt.year;
         cout << " " << dt.hours << ":" << dt.minutes << "." << dt.seconds;
+    }
+
+## I2C with DMA, SSD1306 controller based OLED display, Text Render for graphic displays
+
+Here we configure I2C using Direct Memory Access controller instance previously created for required device.
+DMA will let really quick data output, because processor will not wait in loop for data transmission end. Procedure just needs to configure DMA and I2C, and than data is transmitted using hardware.
+Creating instance of Text Render with required Font and displaying info.
+
+    #include <SysClock.h>
+    #include <delay.h>
+
+    #include <dma.h>
+    #include <i2c.h>
+    #include <ssd1306.h>
+    #include <textRender.h>
+    #include <pixelFont7x10.h>
+
+    int main(void) {
+
+        SetSysClockTo72();
+        Delay delayer;
+
+        DMA dmaForI2c1(DMA::Device::I2C1_TX);
+        I2c i2cPort(1, dmaForI2c1);
+        Ssd1306 oled(i2cPort, delayer);
+
+        oled.fill(0);
+
+        Font_7x10 fontS;
+        TextRender textRender(oled, fontS);
+
+        textRender.puts("Firmware: ");
+        textRender.puts(__DATE__);
+        textRender.putc(' ');
+        textRender.puts(__TIME__);
+
+        oled.update();
     }
