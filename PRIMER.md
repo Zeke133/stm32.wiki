@@ -3,6 +3,7 @@
 * [Initialisation and LED blinking](#initialisation-and-led-blinking)
 * [USART with Direct Memory Access, Output stream and Real Time Clock](#usart-with-dma-output-stream-and-real-time-clock)
 * [I2C with DMA, SSD1306 controller based OLED display, Text Render for graphic displays](#i2c-with-dma-ssd1306-controller-based-oled-display-text-render-for-graphic-displays)
+* [DS18B20 temperature sensor, Analog to Digital Converter and OStream output to USART](#ds18b20-temperature-sensor-analog-to-digital-converter-and-ostream-output-to-usart)
 
 ***
 
@@ -105,4 +106,48 @@ Creating instance of Text Render with required Font and displaying info.
         textRender.puts(__TIME__);
 
         oled.update();
+    }
+
+## DS18B20 temperature sensor, Analog to Digital Converter and OStream output to USART
+Here we configure 1-Wire software interface based on one of GPIO ports.
+Use it for DS18B20 temperature sensor and put temperature to serial port in easy way.
+Configure Analog to Digital Converter and get measurements from built in temperature sensor and reference voltage.
+
+    #include <SysClock.h>
+    #include <delay.h>
+
+    #include <dma.h>
+    #include <usart.h>
+    #include <oStream.h>
+    #include <oneWire.h>
+    #include <ds18b20.h>
+    #include <adc.h>
+
+    int main(void) {
+
+        SetSysClockTo72();
+        Delay delayer;
+
+        DMA dmaForUsart(DMA::Device::USART1_TX);
+        Usart usart1(1, dmaForUsart, 115200);
+        OStream cout(usart1);
+
+        uint8_t rom[8] = {0x28, 0x82, 0x65, 0x5B, 0x05, 0x00, 0x00, 0x20};
+        OneWire oneWire(delayer, GPIOA, GPIO_Pin_8);
+        Ds18b20 tempSensor(oneWire, delayer, rom);
+
+        cout << "\nDs18b20 stateIs " << (tempSensor.isErrorState() ? "err" : "ok");
+        cout << "\nTemp: " << (tempSensor.getTemperature());
+
+        uint8_t channels[] = {16, 17};
+        ADC adc1(   1, 
+                    RCC_PCLK2_Div6,
+                    ADC::ResultStoreMode::Injected,
+                    2, 
+                    channels);
+
+        cout << "\nADC test: ";
+        cout << OStream::OutSet::dec;
+        cout << adc1.getValue(0) << ", ";    // temp
+        cout << adc1.getValue(1);            // Vref
     }
